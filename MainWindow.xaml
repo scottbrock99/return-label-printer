@@ -1,0 +1,411 @@
+<Window x:Class="ReturnLabelPrinter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:ReturnLabelPrinter.Controls"
+        Title="Return Label Printer"
+        Icon="pack://application:,,,/assets/AppIcon.ico"
+        Width="1240" Height="840" MinWidth="1100" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        UseLayoutRounding="True"
+        FontFamily="{StaticResource D.Font}" FontSize="14"
+        Background="{DynamicResource D.Base200}"
+        Foreground="{DynamicResource D.BaseContent}">
+    <Window.Resources>
+        <Style x:Key="Icon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <!-- daisyUI .steps (vertical): 32 px circle, base-300 until reached, primary once reached. -->
+        <Style x:Key="StepBadge" TargetType="Border">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Background" Value="{DynamicResource D.Base300}" />
+        </Style>
+        <Style x:Key="StepMark" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="StepLine" TargetType="Border">
+            <Setter Property="Width" Value="4" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="14,-2,0,-2" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Background" Value="{DynamicResource D.Base300}" />
+        </Style>
+        <Style TargetType="ListBoxItem" BasedOn="{StaticResource D.MenuItem}" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- daisyUI .navbar -->
+        <Border Background="{DynamicResource D.Base100}" BorderBrush="{DynamicResource D.Base300}" BorderThickness="0,0,0,1">
+            <Grid Margin="16,10,16,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Image Source="pack://application:,,,/assets/AppIcon64.png" Width="36" Height="36" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Return Label Printer" FontFamily="{StaticResource D.FontDisplay}" FontSize="18" FontWeight="Bold" />
+                    <TextBlock x:Name="FileText" Style="{StaticResource D.Muted}" Text="Amazon, eBay and other return labels on thermal stock" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="OpenButton" Style="{StaticResource D.BtnPrimary}" Margin="0,0,8,0" ToolTip="Open a PDF (Ctrl+O)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8E5;" Margin="0,0,8,0" />
+                            <TextBlock Text="Open PDF" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MoreButton" Style="{StaticResource D.BtnSquare}" ToolTip="More options">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE712;" />
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="MoreMenu">
+                                <MenuItem x:Name="MenuPaperSizes" Header="Paper sizes for this printer…" />
+                                <MenuItem x:Name="MenuCalibration" Header="Print calibration test" />
+                                <MenuItem x:Name="MenuRefreshPrinters" Header="Refresh printer list" />
+                                <Separator />
+                                <MenuItem x:Name="MenuAutoDetect" Header="Find the label automatically when opening" IsCheckable="True" />
+                                <MenuItem Header="Theme">
+                                    <MenuItem x:Name="MenuThemeSystem" Header="Use Windows setting" IsCheckable="True" Tag="System" />
+                                    <MenuItem x:Name="MenuThemeLight" Header="Light" IsCheckable="True" Tag="Light" />
+                                    <MenuItem x:Name="MenuThemeDark" Header="Dark" IsCheckable="True" Tag="Dark" />
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem x:Name="MenuShortcuts" Header="Keyboard shortcuts" />
+                                <MenuItem x:Name="MenuAbout" Header="About Return Label Printer" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="310" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left card: steps, pages, recent files -->
+            <Border Style="{StaticResource D.Card}" Padding="20,18">
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Steps" Style="{StaticResource D.CardTitle}" Margin="0,0,0,12" />
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="Step1Badge" Style="{StaticResource StepBadge}">
+                                <TextBlock x:Name="Step1Mark" Text="1" Style="{StaticResource StepMark}" />
+                            </Border>
+                            <TextBlock x:Name="Step1Text" Text="Open the label PDF" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+                        <Border x:Name="Step1Line" Style="{StaticResource StepLine}" />
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="Step2Badge" Style="{StaticResource StepBadge}">
+                                <TextBlock x:Name="Step2Mark" Text="2" Style="{StaticResource StepMark}" />
+                            </Border>
+                            <TextBlock x:Name="Step2Text" Text="Check the crop" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+                        <Border x:Name="Step2Line" Style="{StaticResource StepLine}" />
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="Step3Badge" Style="{StaticResource StepBadge}">
+                                <TextBlock x:Name="Step3Mark" Text="3" Style="{StaticResource StepMark}" />
+                            </Border>
+                            <TextBlock x:Name="Step3Text" Text="Print the label" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+                        <Border Height="1" Margin="0,20,0,0" Background="{DynamicResource D.Base300}" />
+                    </StackPanel>
+
+                    <!-- daisyUI .alert (soft) used as a tip -->
+                    <Border DockPanel.Dock="Bottom" Margin="0,12,0,0" Padding="12,10" CornerRadius="{DynamicResource D.RadiusField}"
+                            Background="{DynamicResource D.AccentSoft}" BorderBrush="{DynamicResource D.AccentSoftBorder}" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE82F;" FontSize="14" VerticalAlignment="Top" Margin="0,1,8,0"
+                                       Foreground="{DynamicResource D.AccentSoftText}" />
+                            <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource D.AccentSoftText}"
+                                       Text="Drop a PDF anywhere in this window, or right-click a PDF and choose Open with." />
+                        </Grid>
+                    </Border>
+
+                    <Grid>
+                        <!-- Pages (multi-page PDFs) -->
+                        <DockPanel x:Name="PagesPanel" Visibility="Collapsed">
+                            <TextBlock DockPanel.Dock="Top" x:Name="PagesCaption" Text="Pages" Style="{StaticResource D.CardTitle}" />
+                            <ListBox x:Name="PagesList" BorderThickness="0" Background="Transparent" Padding="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <Border CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource D.Base300}" Background="White" HorizontalAlignment="Left">
+                                                <Image Source="{Binding Thumb}" Height="110" Stretch="Uniform" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Label}" Style="{StaticResource D.Muted}" Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                        <!-- Recent files: daisyUI .menu -->
+                        <DockPanel x:Name="RecentPanel">
+                            <TextBlock DockPanel.Dock="Top" Text="Recent" Style="{StaticResource D.CardTitle}" />
+                            <TextBlock DockPanel.Dock="Top" x:Name="NoRecentText" Text="Files you open will appear here." Style="{StaticResource D.Muted}" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-8,0">
+                                <ItemsControl x:Name="RecentList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Tag="{Binding Path}" Click="Recent_Click" ToolTip="{Binding Path}"
+                                                    Style="{StaticResource D.BtnGhost}" Height="Auto" FontWeight="Normal"
+                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                    Padding="8,6" Margin="0,0,0,2">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xEA90;" FontSize="16" Margin="0,0,10,0"
+                                                               Foreground="{DynamicResource D.PrimaryText}" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="13" />
+                                                        <TextBlock Text="{Binding Folder}" FontSize="11" TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource D.BaseContentMuted}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <!-- Centre: canvas -->
+            <Border Grid.Column="1" Margin="16,0" CornerRadius="{DynamicResource D.RadiusBox}" BorderThickness="1" ClipToBounds="True"
+                    BorderBrush="{DynamicResource D.Base300}" Background="{DynamicResource D.Base300}">
+                <Grid>
+                    <c:CropCanvas x:Name="CropView" CropEnabled="True" />
+                    <c:CropCanvas x:Name="PreviewView" CropEnabled="False" Visibility="Collapsed" />
+
+                    <!-- Empty state: daisyUI .hero -->
+                    <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420">
+                        <Image Source="pack://application:,,,/assets/AppIcon.png" Width="112" Height="112" Margin="0,0,0,20"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="Open a return label PDF" FontFamily="{StaticResource D.FontDisplay}" FontSize="28" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Style="{StaticResource D.Muted}" FontSize="14" TextAlignment="Center" Margin="0,10,0,24"
+                                   Text="Works with Amazon, eBay and other carrier labels. Drop the file here or choose Open PDF. The label is found and cropped for you." />
+                        <Button x:Name="EmptyOpenButton" HorizontalAlignment="Center" Style="{StaticResource D.BtnPrimaryLg}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8E5;" Margin="0,0,10,0" />
+                                <TextBlock Text="Open PDF" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+                            <TextBlock Text="or press" Style="{StaticResource D.Muted}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <Border Style="{StaticResource D.Kbd}"><TextBlock Text="Ctrl" VerticalAlignment="Center" /></Border>
+                            <Border Style="{StaticResource D.Kbd}"><TextBlock Text="O" VerticalAlignment="Center" HorizontalAlignment="Center" /></Border>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Drop highlight -->
+                    <Border x:Name="DropOverlay" Visibility="Collapsed" Margin="12" CornerRadius="12" BorderThickness="2"
+                            BorderBrush="{DynamicResource D.Primary}" Background="{DynamicResource D.PrimarySoft}" Opacity="0.94" IsHitTestVisible="False">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE896;" FontSize="40" Foreground="{DynamicResource D.PrimaryText}" Margin="0,0,0,10" />
+                            <TextBlock Text="Drop to open" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource D.PrimaryText}" />
+                        </StackPanel>
+                    </Border>
+
+                    <ProgressBar x:Name="Busy" Style="{StaticResource D.Progress}" IsIndeterminate="True" Height="4" VerticalAlignment="Top" Visibility="Collapsed" />
+
+                    <!-- Floating toolbar: daisyUI .join of ghost buttons -->
+                    <Border x:Name="Toolbar" Style="{StaticResource D.Join}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="RotateLeftButton" Style="{StaticResource D.BtnGhostSquare}" Margin="1,0" ToolTip="Rotate left (Ctrl+L)">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7AD;" RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform><ScaleTransform ScaleX="-1" /></TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Button>
+                            <Button x:Name="RotateRightButton" Style="{StaticResource D.BtnGhostSquare}" Margin="1,0" ToolTip="Rotate right (Ctrl+R)">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7AD;" />
+                            </Button>
+                            <Border Style="{StaticResource D.Divider}" />
+                            <Button x:Name="DetectButton" Style="{StaticResource D.BtnGhostSm}" Margin="1,0" ToolTip="Find the label automatically (Ctrl+D)">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8B3;" Margin="0,0,6,0" />
+                                    <TextBlock Text="Find label" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <ToggleButton x:Name="LockRatioToggle" Style="{StaticResource D.BtnToggleSquare}" Margin="1,0" ToolTip="Keep the label stock's shape">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" />
+                            </ToggleButton>
+                            <Border Style="{StaticResource D.Divider}" />
+                            <Button x:Name="UndoButton" Style="{StaticResource D.BtnGhostSquare}" Margin="1,0" ToolTip="Undo (Ctrl+Z)">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7A7;" />
+                            </Button>
+                            <Button x:Name="RedoButton" Style="{StaticResource D.BtnGhostSquare}" Margin="1,0" ToolTip="Redo (Ctrl+Y)">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7A6;" />
+                            </Button>
+                            <Button x:Name="ClearButton" Style="{StaticResource D.BtnGhostSquare}" Margin="1,0" ToolTip="Clear the crop">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" />
+                            </Button>
+                            <Border Style="{StaticResource D.Divider}" />
+                            <ToggleButton x:Name="PreviewToggle" Style="{StaticResource D.BtnToggleSm}" Margin="1,0" ToolTip="Show the label as it will print (Tab)">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE890;" Margin="0,0,6,0" />
+                                    <TextBlock Text="Preview" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Info bar: daisyUI .alert .alert-soft (colours set in code per kind) -->
+                    <Border x:Name="InfoBar" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Center"
+                            Margin="16,68,16,0" MaxWidth="640" CornerRadius="{DynamicResource D.RadiusBox}"
+                            Background="{DynamicResource D.Base100}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.12" Color="Black" />
+                        </Border.Effect>
+                        <Border x:Name="InfoTint" CornerRadius="{DynamicResource D.RadiusBox}" BorderThickness="1" Padding="16,12,8,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="InfoIcon" Style="{StaticResource Icon}" FontSize="18" VerticalAlignment="Top" Margin="0,1,12,0" />
+                                <TextBlock x:Name="InfoText" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button x:Name="InfoClose" Grid.Column="2" Style="{StaticResource D.BtnGhostSquare}" Width="28" Height="28" Margin="8,-4,0,-4"
+                                        VerticalAlignment="Top" ToolTip="Dismiss">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="11" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Border>
+
+                    <!-- Hint -->
+                    <Border x:Name="HintPill" Style="{StaticResource D.Join}" Padding="12,7"
+                            HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,14,240,14" Visibility="Collapsed">
+                        <TextBlock x:Name="HintText" Style="{StaticResource D.Muted}" TextWrapping="Wrap"
+                                   Text="Drag corners to resize · drag inside to move · right-drag to pan · wheel to zoom" />
+                    </Border>
+
+                    <!-- Zoom: daisyUI .join -->
+                    <Border x:Name="ZoomPill" Style="{StaticResource D.Join}"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="14" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="ZoomOutButton" Style="{StaticResource D.BtnGhostSquare}" Margin="1,0" ToolTip="Zoom out (−)">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE71F;" FontSize="14" />
+                            </Button>
+                            <TextBlock x:Name="ZoomText" Text="100%" Width="48" TextAlignment="Center" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                            <Button x:Name="ZoomInButton" Style="{StaticResource D.BtnGhostSquare}" Margin="1,0" ToolTip="Zoom in (+)">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8A3;" FontSize="14" />
+                            </Button>
+                            <Border Style="{StaticResource D.Divider}" />
+                            <Button x:Name="FitButton" Style="{StaticResource D.BtnGhostSquare}" Margin="1,0" ToolTip="Fit to window (0)">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE9A6;" FontSize="14" />
+                            </Button>
+                            <Button x:Name="ActualButton" Style="{StaticResource D.BtnGhostSm}" Padding="8,0" Margin="1,0" ToolTip="Actual pixels (1)">
+                                <TextBlock Text="1:1" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Right card: printer and output -->
+            <Border Grid.Column="2" Style="{StaticResource D.Card}" Padding="20,18">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                        <Button x:Name="PrintButton" Style="{StaticResource D.BtnPrimaryLg}" HorizontalAlignment="Stretch" IsEnabled="False">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE749;" Margin="0,0,10,0" />
+                                <TextBlock Text="Print label" />
+                            </StackPanel>
+                        </Button>
+                        <Grid Margin="0,8,0,0" HorizontalAlignment="Center">
+                            <StackPanel x:Name="PrintKbd" Orientation="Horizontal" Visibility="Collapsed">
+                                <Border Style="{StaticResource D.Kbd}"><TextBlock Text="Ctrl" VerticalAlignment="Center" /></Border>
+                                <Border Style="{StaticResource D.Kbd}"><TextBlock Text="P" VerticalAlignment="Center" HorizontalAlignment="Center" /></Border>
+                            </StackPanel>
+                            <TextBlock x:Name="PrintHint" Style="{StaticResource D.Muted}" TextAlignment="Center" VerticalAlignment="Center" Text="Ctrl+P" />
+                        </Grid>
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-8,0" Padding="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="Printer" Style="{StaticResource D.CardTitle}" Margin="0,0,0,8" />
+                            <ComboBox x:Name="PrinterBox" Style="{StaticResource D.Select}" HorizontalAlignment="Stretch" />
+
+                            <!-- daisyUI .badge .badge-soft -->
+                            <Border x:Name="StockChip" Margin="0,10,0,0" CornerRadius="{DynamicResource D.RadiusSelector}" BorderThickness="1"
+                                    Padding="10,5" HorizontalAlignment="Left" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="StockChipIcon" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Top" />
+                                    <TextBlock x:Name="StockChipText" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="230" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Label stock" Style="{StaticResource D.CardTitle}" />
+                            <ComboBox x:Name="PaperBox" Style="{StaticResource D.Select}" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" />
+                                            <TextBlock Text="{Binding SizeText}" FontSize="11" Opacity="0.7" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Text="Output" Style="{StaticResource D.CardTitle}" Margin="0,20,0,8" />
+                            <CheckBox x:Name="BwCheck" Style="{StaticResource D.Toggle}" Content="Black and white"
+                                      ToolTip="Pure black and white, with no grey for the printer to dither. Recommended." />
+                            <CheckBox x:Name="SharpenCheck" Style="{StaticResource D.Toggle}" Content="Sharpen barcodes" Margin="0,10,0,0"
+                                      ToolTip="Redraws Code 128 barcodes (USPS, UPS, FedEx, Amazon tracking numbers) so every bar is a whole number of printer dots. The redraw is checked by reading it back; if it doesn't match, the original is kept." />
+                            <Grid Margin="0,16,0,0">
+                                <TextBlock Text="Darkness" />
+                                <Border HorizontalAlignment="Right" CornerRadius="{DynamicResource D.RadiusSelector}" Padding="8,1"
+                                        Background="{DynamicResource D.Base200}" BorderBrush="{DynamicResource D.Base300}" BorderThickness="1">
+                                    <TextBlock x:Name="DarknessValue" FontSize="12" FontWeight="SemiBold" Text="Auto" />
+                                </Border>
+                            </Grid>
+                            <Slider x:Name="DarknessSlider" Style="{StaticResource D.Range}" Minimum="-50" Maximum="50" TickFrequency="5" IsSnapToTickEnabled="True"
+                                    Margin="0,6,0,0" ToolTip="Moves the black/white cut-off. Affects text and graphics; sharpened barcodes stay exact. Double-click to reset." />
+                            <Grid>
+                                <TextBlock Text="Lighter" Style="{StaticResource D.Muted}" FontSize="11" />
+                                <TextBlock Text="Darker" Style="{StaticResource D.Muted}" FontSize="11" HorizontalAlignment="Right" />
+                            </Grid>
+
+                            <TextBlock Text="Label preview" Style="{StaticResource D.CardTitle}" Margin="0,20,0,10" />
+                            <Border x:Name="ThumbFrame" HorizontalAlignment="Center" BorderThickness="1" Background="White" CornerRadius="4"
+                                    BorderBrush="{DynamicResource D.Base300}" Cursor="Hand" ToolTip="Click to preview full size">
+                                <Grid>
+                                    <Image x:Name="LabelThumb" Height="240" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <TextBlock x:Name="ThumbPlaceholder" Width="160" Height="240" Padding="12" TextWrapping="Wrap" TextAlignment="Center"
+                                               Foreground="#8A8A8A" FontSize="12" Text="The cropped label will appear here." />
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="OutputText" Style="{StaticResource D.Muted}" TextAlignment="Center" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

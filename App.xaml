@@ -1,0 +1,17 @@
+<Application x:Class="ReturnLabelPrinter.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ThemeMode="Light"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- daisyUI components. The colour palette (Themes/Daisy.Light.xaml or Daisy.Dark.xaml) is
+                 copied into these resources at start-up and on every theme change; see App.ApplyTheme. -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Daisy.Light.xaml" />
+                <ResourceDictionary Source="Themes/Daisy.Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

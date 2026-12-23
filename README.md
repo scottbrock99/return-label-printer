@@ -57,6 +57,10 @@ The installer installs per user (no administrator prompt) and offers to remove t
 Update checks read the newest GitHub Release, so publish each version as a release tagged `v` + the version number
 (for example `v1.1.0`) with the installer attached.
 
+## License
+The source code is under the [MIT License](LICENSE). The libraries it uses keep their own licenses: OpenCvSharp and ZXing.Net
+are Apache 2.0, System.Drawing.Common is MIT.
+
 ## History
 ### 1.1.0
 - About screen in the app's own style, with the version and a link to the project page.

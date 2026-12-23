@@ -6,6 +6,8 @@ return-label PDF, and it finds the label, crops it and prints it at the right si
 Built for the Y813BT at 203 DPI, but works with any printer whose driver lists a label-size paper, such as 4 × 6 in or
 100 × 150 mm.
 
+![Return Label Printer with a return label PDF open: the label is found, cropped and ready to print](screenshots/return-label-printer.png)
+
 ## Download
 
 Get the installer from the [latest release](https://github.com/scottbrock99/return-label-printer/releases/latest).

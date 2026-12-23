@@ -4,7 +4,7 @@ Crops a return-label PDF (Amazon, eBay, UPS, USPS, FedEx…) and prints it dot-f
 such as 4 × 6 in or 100 × 150 mm. Built for the Y813BT at 203 DPI, but works with any printer whose driver lists
 a label-size paper.
 
-Version 1.0.0. Windows 10/11, .NET 10, WPF.
+Version 1.1.0. Windows 10/11, .NET 10, WPF.
 
 ## Interface
 - Blue app icon (label with QR code, barcode and red-orange arrow), with matching installer artwork.
@@ -26,6 +26,12 @@ To change the theme colours, edit the oklch values in `tools/theme/theme.py`, th
    what will print. Print label (Ctrl+P).
 
 The ⋯ menu has the paper-size list, a calibration test print, the light/dark theme setting and keyboard shortcuts.
+*About* shows the version you have and checks for a newer one.
+
+**Updates:** each time it starts, the app asks GitHub for the newest release number. If yours is older, an *Update available*
+button appears at the top; it leads to the download page in your browser. Nothing is downloaded or installed by itself.
+Turn the start-up check off in *About*.
+
 Settings are remembered in `%LocalAppData%\ReturnLabelPrinter\settings.json`.
 
 ## How the label is made (barcode legibility)
@@ -47,6 +53,17 @@ Steps 1–3 are the 1.0.2 pipeline that fixed scanning, unchanged.
 Run `build-installer.cmd`. Requires any .NET 10 SDK and Inno Setup 6.3 or newer.
 The version number lives only in `ReturnLabelPrinter.csproj`; the installer picks it up automatically.
 The installer installs per user (no administrator prompt) and offers to remove the old "Amazon Return Label Printer".
+
+Update checks read the newest GitHub Release, so publish each version as a release tagged `v` + the version number
+(for example `v1.1.0`) with the installer attached.
+
+## History
+### 1.1.0
+- About screen in the app's own style, with the version and a link to the project page.
+- Update check at start-up (can be turned off) and on request.
+
+### 1.0.0
+- First public release.
 
 ## History before GitHub
 These were private builds; 1.0.0 on GitHub corresponds to private build 1.2.1.

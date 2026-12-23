@@ -52,6 +52,7 @@ public partial class MainWindow : Window
     readonly Stack<RectD?> redo = new();
     PrinterInfo? printerInfo;
     PaperInfo? paper;
+    UpdateResult? update;     // last answer from the update check, if any
     bool printedThisFile;
     bool loadingUi;
     int previewVersion, loadVersion;
@@ -80,6 +81,7 @@ public partial class MainWindow : Window
         RefreshRecent();
         UpdateUi();
         Loaded += async (_, _) => await LoadPrintersAsync();
+        Loaded += async (_, _) => await CheckForUpdatesQuietlyAsync();
         App.ThemeChanged += () => { UpdateUi(); CropView.InvalidateVisual(); PreviewView.InvalidateVisual(); };
     }
 
@@ -98,6 +100,8 @@ public partial class MainWindow : Window
             m.Click += (s, _) => SetTheme((string)((MenuItem)s).Tag);
         MenuShortcuts.Click += (_, _) => ShowShortcuts();
         MenuAbout.Click += (_, _) => ShowAbout();
+        MenuUpdates.Click += (_, _) => ShowAbout(checkNow: true);
+        UpdateButton.Click += (_, _) => ShowAbout();
 
         RotateLeftButton.Click += (_, _) => RotatePage(clockwise: false);
         RotateRightButton.Click += (_, _) => RotatePage(clockwise: true);
@@ -604,14 +608,26 @@ public partial class MainWindow : Window
         "Mouse: wheel zooms at the cursor, right- or middle-drag pans.",
         "Keyboard shortcuts", MessageBoxButton.OK, MessageBoxImage.None);
 
-    void ShowAbout()
+    void ShowAbout(bool checkNow = false)
     {
-        var v = typeof(MainWindow).Assembly.GetName().Version;
-        MessageBox.Show(this,
-            $"Return Label Printer {v?.Major}.{v?.Minor}.{v?.Build}\n\n" +
-            "Crops return-label PDFs (Amazon, eBay and others) and prints them dot-for-dot on thermal label stock.\n\n" +
-            "Not affiliated with Amazon or eBay.",
-            "About", MessageBoxButton.OK, MessageBoxImage.Information);
+        var w = new AboutWindow(settings, update, checkNow) { Owner = this };
+        w.ShowDialog();
+        if (w.Result != null) SetUpdate(w.Result);
+    }
+
+    /// <summary>Start-up check. Being offline is normal, so this never shows an error.</summary>
+    async Task CheckForUpdatesQuietlyAsync()
+    {
+        if (!settings.CheckForUpdates) return;
+        try { SetUpdate(await UpdateChecker.CheckAsync()); }
+        catch { /* try again next time */ }
+    }
+
+    void SetUpdate(UpdateResult r)
+    {
+        update = r;
+        UpdateButton.Visibility = r.IsNewer ? Visibility.Visible : Visibility.Collapsed;
+        UpdateButton.ToolTip = $"Version {r.Latest} is available";
     }
 
     void SetTheme(string theme)

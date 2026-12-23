@@ -61,6 +61,13 @@
                     <TextBlock x:Name="FileText" Style="{StaticResource D.Muted}" Text="Amazon, eBay and other return labels on thermal stock" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Shown only when the update check finds a newer version -->
+                    <Button x:Name="UpdateButton" Style="{StaticResource D.BtnGhost}" Margin="0,0,8,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE896;" Margin="0,0,8,0" />
+                            <TextBlock Text="Update available" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="OpenButton" Style="{StaticResource D.BtnPrimary}" Margin="0,0,8,0" ToolTip="Open a PDF (Ctrl+O)">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE8E5;" Margin="0,0,8,0" />
@@ -83,6 +90,7 @@
                                 </MenuItem>
                                 <Separator />
                                 <MenuItem x:Name="MenuShortcuts" Header="Keyboard shortcuts" />
+                                <MenuItem x:Name="MenuUpdates" Header="Check for updates" />
                                 <MenuItem x:Name="MenuAbout" Header="About Return Label Printer" />
                             </ContextMenu>
                         </Button.ContextMenu>

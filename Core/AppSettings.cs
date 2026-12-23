@@ -15,6 +15,8 @@ public sealed class AppSettings
     public bool AutoDetect { get; set; } = true;
     /// <summary>System, Light or Dark.</summary>
     public string Theme { get; set; } = "System";
+    /// <summary>Ask GitHub for a newer version each time the app starts.</summary>
+    public bool CheckForUpdates { get; set; } = true;
     public List<string> RecentFiles { get; set; } = new();
     public double? Left { get; set; }
     public double? Top { get; set; }
